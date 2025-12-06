@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <style>
+        :root {
+            --bg-color-start: #282828; 
+            --bg-color-end: #181818; 
+            
+            --input-bg: #101010; 
+            --input-border: #404040;
+
+            --btn-accent-start: #fffb00; 
+            --btn-accent-end: #8a8700;
+            
+            --text-light: #ffffff;
+            --text-dark: #e0e0e0;
+
+            --glow-color-rgb: 280, 280, 0; 
+            --glow-color: rgba(var(--glow-color-rgb), 0.1); 
+        }
+
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        @keyframes glowingBorder {
+            0%, 100% { box-shadow: 0 0 5px rgba(255, 251, 0, 0.1); }
+            50% { box-shadow: 0 0 10px rgba(255, 251, 0, 0.4); }
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, var(--bg-color-start), var(--bg-color-end));
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+
+        .login-box { 
+            width: 90%;
+            max-width: 420px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 40px;
+            border-radius: 0px; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: slideInUp 0.9s ease;
+        }
+
+        .title {
+            color: var(--text-light);
+            font-size: 1.8em;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        .input-group {
+            width: 100%;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px 20px;
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: 8px;
+            color: var(--text-light);
+            font-size: 1.1em;
+            text-align: center;
+            outline: none;
+            transition: border-color .3s, box-shadow .3s;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            border-color: var(--btn-accent-start);
+            box-shadow: 0 0 5px rgba(255, 251, 0, 0.4);
+            animation: glowingBorder 1.5s infinite alternate;
+        }
+
+        .input-group.error input {
+            border-color: #ff5555;
+            animation: shake 0.5s ease;
+        }
+
+        #loginButton {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(to bottom right, var(--btn-accent-start), var(--btn-accent-end));
+            color: var(--input-bg);
+            font-size: 1.3em;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.1s ease;
+            box-shadow: 0 0 5px rgba(255, 251, 0, 0.4);
+        }
+
+        #loginButton:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 10px rgba(255, 251, 0, 0.6); 
+        }
+
+        #loginButton:active {
+            transform: scale(0.98);
+        }
+
+        #message {
+            color: var(--text-dark);
+            margin-top: 15px;
+            font-size: 1em;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-box">
+    <div class="title">Secure Login</div>
+
+    <!-- 🔥🔥 FIELD FOR USERNAME -->
+    <div class="input-group" id="nameGroup">
+        <input 
+            type="text" 
+            id="username" 
+            placeholder="Enter Your Name"
+        >
+    </div>
+
+    <!-- PASSWORD -->
+    <div class="input-group" id="passGroup">
+        <input 
+            type="password" 
+            id="passwordInput" 
+            placeholder="Enter Passcode"
+        >
+    </div>
+
+    <button id="loginButton" onclick="checkPasscode()">Log In</button>
+    
+    <div id="message"></div>
+</div>
+
+<script>
+    const passwordInput = document.getElementById('passwordInput');
+    const usernameInput = document.getElementById('username');
+    const nameGroup = document.getElementById('nameGroup');
+    const passGroup = document.getElementById('passGroup');
+    const message = document.getElementById('message');
+
+    const correctPasscode = '4444'; 
+
+    function checkPasscode() {
+        let username = usernameInput.value.trim();
+        let enteredPass = passwordInput.value;
+
+        // Reset states
+        nameGroup.classList.remove('error');
+        passGroup.classList.remove('error');
+        message.textContent = "";
+
+        // Validate username
+        if (username.length < 2) {
+            nameGroup.classList.add('error');
+            message.style.color = "#ff5555";
+            message.textContent = "❌ Please enter a valid name.";
+            return;
+        }
+
+        // Validate password
+        if (enteredPass !== correctPasscode) {
+            passGroup.classList.add('error');
+            message.style.color = "#ff5555";
+            message.textContent = "❌ Incorrect Passcode.";
+            return;
+        }
+
+        // Save username for chat
+        localStorage.setItem("chatUsername", username);
+
+        // Redirect
+        message.style.color = "#aaffaa";
+        message.textContent = "✅ Success! Redirecting...";
+        setTimeout(() => {
+            window.location.href = "chat.html";
+        }, 1000);
+    }
+
+    passwordInput.addEventListener("keydown", e => {
+        if (e.key === "Enter") checkPasscode();
+    });
+</script>
+
+</body>
+</html>

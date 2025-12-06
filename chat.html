@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat</title>
+  <style>
+    :root {
+      --bg-color-start: #282828;
+      --bg-color-end: #181818;
+      --input-bg: #101010;
+      --input-border: #404040;
+      --btn-accent-start: #fffb00;
+      --btn-accent-end: #8a8700;
+      --text-light: #ffffff;
+      --text-dark: #e0e0e0;
+    }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, var(--bg-color-start), var(--bg-color-end));
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .chat-container {
+      width: 100%;
+      max-width: 600px;
+      height: 90vh;
+      background: rgba(0,0,0,0.4);
+      border-radius: 15px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+    .messages {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .message {
+      padding: 8px 12px;
+      border-radius: 10px;
+      max-width: 80%;
+      word-wrap: break-word;
+      display: inline-block;
+      color: var(--text-dark);
+      animation: fadeIn 0.3s ease;
+    }
+    .message .username {
+      font-weight: bold;
+      font-size: 0.9em;
+      margin-bottom: 3px;
+      display: block;
+    }
+    .input-area {
+      display: flex;
+      padding: 10px;
+      background: var(--input-bg);
+      border-top: 2px solid var(--input-border);
+    }
+    .input-area input {
+      flex: 1;
+      padding: 12px;
+      border-radius: 8px;
+      border: 2px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-light);
+      font-size: 1em;
+      outline: none;
+    }
+    .input-area button {
+      margin-left: 10px;
+      padding: 12px 18px;
+      border-radius: 8px;
+      border: none;
+      background: linear-gradient(to bottom right, var(--btn-accent-start), var(--btn-accent-end));
+      font-weight: bold;
+      cursor: pointer;
+      color: var(--input-bg);
+      transition: 0.2s;
+    }
+    .input-area button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 10px rgba(255, 251, 0, 0.6);
+    }
+    .user-color-1 { background: #ffd700; color: #000; }
+    .user-color-2 { background: #00bfff; color: #000; }
+    .user-color-3 { background: #32cd32; color: #000; }
+    .user-color-4 { background: #ff69b4; color: #000; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 600px) {
+      .chat-container { height: 100vh; border-radius: 0; }
+      .input-area input, .input-area button { font-size: 1em; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="chat-container">
+    <div class="messages" id="messages"></div>
+    <div class="input-area">
+      <input type="text" id="chatInput" placeholder="Type a message...">
+      <button id="sendBtn">Send</button>
+    </div>
+  </div>
+
+  <!-- استخدم إصدار معروف من Firebase (مثلاً 9.22.0) عبر CDN مع نسختها المسماة compat -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <script>
+    // إعدادات Firebase مثل ما عندك
+    const firebaseConfig = {
+      apiKey: "AIzaSyBr9MGvqKuBK63pkIUYg6B4p_jQGgBEy_Y",
+      authDomain: "secretchat-b70d2.firebaseapp.com",
+      databaseURL: "https://secretchat-b70d2-default-rtdb.europe-west1.firebasedatabase.app/",
+      projectId: "secretchat-b70d2",
+      storageBucket: "secretchat-b70d2.firebasestorage.app",
+      messagingSenderId: "1044144283094",
+      appId: "1:1044144283094:web:c86a60a38ab92a4c2ed877"
+    };
+
+    // تهيئة Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const messagesEl = document.getElementById('messages');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    const users = [
+      { name: 'User1', colorClass: 'user-color-1' },
+      { name: 'User2', colorClass: 'user-color-2' },
+      { name: 'User3', colorClass: 'user-color-3' },
+      { name: 'User4', colorClass: 'user-color-4' },
+    ];
+
+    let currentUser = users[Math.floor(Math.random() * users.length)];
+
+    function sendMessage(){
+      const text = chatInput.value.trim();
+      if (!text) return;
+      const messagesRef = db.ref('messages');
+      messagesRef.push({
+        user: currentUser.name,
+        colorClass: currentUser.colorClass,
+        text: text,
+        timestamp: Date.now()
+      });
+      chatInput.value = '';
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    chatInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter') sendMessage(); });
+
+    // استماع للرسائل الجديدة
+    db.ref('messages').on('child_added', snapshot=>{
+      const msg = snapshot.val();
+      const messageEl = document.createElement('div');
+      messageEl.classList.add('message', msg.colorClass);
+      const usernameEl = document.createElement('span');
+      usernameEl.classList.add('username');
+      usernameEl.textContent = msg.user;
+      messageEl.appendChild(usernameEl);
+      messageEl.appendChild(document.createTextNode(msg.text));
+      messagesEl.appendChild(messageEl);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    });
+  </script>
+
+</body>
+</html>
